@@ -1,0 +1,3 @@
+# This directory holds the generated TypeScript API client.
+# Run `pnpm generate:api` from apps/web to populate this directory.
+# Do NOT manually edit generated files — they will be overwritten.

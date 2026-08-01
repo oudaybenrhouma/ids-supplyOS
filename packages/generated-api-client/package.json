@@ -1,0 +1,10 @@
+{
+  "name": "@ids-supplyos/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Auto-generated TypeScript client from IDS SupplyOS OpenAPI spec. Run `pnpm generate:api` from apps/web to regenerate.",
+  "main": "src/index.ts",
+  "scripts": {
+    "generate": "openapi-typescript http://localhost:8000/api/v1/openapi.json -o src/api.d.ts"
+  }
+}

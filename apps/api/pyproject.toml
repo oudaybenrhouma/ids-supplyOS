@@ -1,0 +1,130 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "ids-supplyos-api"
+version = "0.1.0"
+description = "IDS SupplyOS — FastAPI Backend"
+requires-python = ">=3.12"
+dependencies = [
+    # --- Web Framework ---
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.29.0",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27.0",
+
+    # --- Database ---
+    "sqlalchemy[asyncio]>=2.0.30",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.1",
+    "psycopg2-binary>=2.9.9",   # for alembic sync operations
+
+    # --- Validation ---
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.1",
+    "email-validator>=2.1.1",
+
+    # --- Auth / Security ---
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "itsdangerous>=2.2.0",
+
+    # --- Redis / Queue ---
+    "redis>=5.0.4",
+    "celery[redis]>=5.4.0",
+
+    # --- Storage ---
+    "boto3>=1.34.0",
+    "botocore>=1.34.0",
+
+    # --- Email ---
+    "aiosmtplib>=3.0.1",
+    "jinja2>=3.1.4",
+
+    # --- AI ---
+    "openai>=1.30.0",
+    "tiktoken>=0.7.0",
+    "tenacity>=8.3.0",
+
+    # --- Utilities ---
+    "python-slugify>=8.0.4",
+    "pendulum>=3.0.0",
+    "pillow>=10.3.0",
+    "python-magic>=0.4.27",
+    "structlog>=24.2.0",
+    "rich>=13.7.1",
+    "ulid-py>=1.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.7",
+    "pytest-cov>=5.0.0",
+    "pytest-mock>=3.14.0",
+    "factory-boy>=3.3.0",
+    "faker>=25.2.0",
+    "httpx>=0.27.0",
+    "anyio>=4.4.0",
+    "ruff>=0.4.7",
+    "mypy>=1.10.0",
+    "sqlalchemy[mypy]>=2.0.30",
+    "freezegun>=1.5.1",
+    "respx>=0.21.1",
+    "python-slugify>=8.0.4",  # also needed in test fixtures
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+# ------------------------------------------------------------------ #
+# pytest
+# ------------------------------------------------------------------ #
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["app/tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "--strict-markers --tb=short -q"
+markers = [
+    "unit: Unit tests — no external dependencies (DB, Redis, storage)",
+    "integration: Integration tests — require a running PostgreSQL instance",
+    "slow: Slow tests (> 1s)",
+]
+
+# ------------------------------------------------------------------ #
+# ruff
+# ------------------------------------------------------------------ #
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "TCH", "ANN"]
+ignore = [
+    "ANN101",  # Missing type annotation for `self`
+    "ANN102",  # Missing type annotation for `cls`
+    "ANN401",  # Dynamically typed expressions (Any) are disallowed
+    "B008",    # Do not perform function calls in argument defaults (FastAPI Depends)
+]
+exclude = ["alembic/", ".venv/"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# ------------------------------------------------------------------ #
+# mypy
+# ------------------------------------------------------------------ #
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy", "sqlalchemy.ext.mypy.plugin"]
+exclude = ["alembic/", "app/tests/"]
